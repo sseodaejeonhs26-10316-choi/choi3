@@ -1,0 +1,84 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="국토교통부 2025년 말 공공데이터로 확인하는 17개 시도 도로 보급 수준과 지역 비교">
+  <title>도로 한눈에 · 지역별 도로 보급 지도</title>
+  <link rel="stylesheet" href="style.css">
+  <script src="data.js" defer></script>
+  <script src="map-data.js" defer></script>
+  <script src="comparison.js" defer></script>
+  <script src="app.js" defer></script>
+</head>
+<body>
+  <header class="site-header">
+    <a class="brand" href="./index.html"><span class="brand-mark" aria-hidden="true">길</span>도로 한눈에</a>
+    <span class="header-note">SDGs 9 · 모두를 위한 도로</span>
+  </header>
+  <main>
+    <section class="intro">
+      <div><p class="eyebrow">우리 동네의 길, 데이터로 살펴보기</p><h1>길을 보다.<br>지역을 잇다.</h1><p class="intro-copy">우리 지역에는 도로가 얼마나 있을까요?<br>기준을 바꾸며 지역별 도로 보급 수준을 비교해 보세요.</p></div>
+      <div class="intro-aside"><span class="demo-badge">2025년 말 공공데이터</span><p>국토교통부 · 전국 17개 시·도<br>저장된 통계 · 자동 갱신 아님</p><a class="source-link" href="#data-sources">자료 출처와 기준 확인</a></div>
+    </section>
+
+    <section class="workspace" aria-label="도로 보급 현황">
+      <div class="map-panel panel">
+        <div class="panel-heading"><div><p class="eyebrow">ROAD MAP</p><h2>한눈에 보는 도로 보급</h2></div><span class="small-badge">17개 시·도</span></div>
+        <div class="metric-tabs" role="group" aria-label="도로 보급 기준">
+          <button type="button" data-metric="area" aria-pressed="true">면적당</button>
+          <button type="button" data-metric="population" aria-pressed="false">인구당</button>
+          <button type="button" data-metric="cars" aria-pressed="false">자동차당</button>
+        </div>
+        <p id="metric-description" class="metric-description"></p>
+        <p class="scope-note">도로법상 전체 도로연장 기준 · 미개통·미개설 포함</p>
+        <div class="map-region-picker"><label for="map-region-select">지도에서 지역 선택</label><select id="map-region-select" aria-describedby="map-selection"></select></div>
+        <div class="geographic-map" id="region-map"></div>
+        <p id="map-selection" class="map-selection" aria-live="polite"></p>
+        <button type="button" id="show-detail" class="secondary-button mobile-detail-button">선택한 지역 상세 보기 ↓</button>
+        <div class="legend"><span>보급 수준 낮음</span><div class="legend-gradient" aria-hidden="true"></div><span>높음</span></div>
+        <p class="map-note">지역 또는 이름을 눌러 자세히 보기 · 2025년 말 시·도 경계</p>
+        <p class="map-attribution">경계 원자료: SGIS · 가공: <a href="https://github.com/vuski/admdongkor" target="_blank" rel="noopener noreferrer">vuski/admdongkor</a> · <a href="https://creativecommons.org/licenses/by/4.0/deed.ko" target="_blank" rel="noopener noreferrer">CC BY 4.0 / 공공누리 제1유형</a></p>
+      </div>
+
+      <section class="detail-panel panel" aria-labelledby="detail-title">
+        <div class="detail-top"><p class="eyebrow">선택한 지역</p><span id="detail-rank" class="rank-badge"></span></div>
+        <h2 id="detail-title" tabindex="-1"></h2><p id="detail-full-name" class="muted"></p>
+        <div class="primary-stat"><span id="detail-metric-label"></span><div><strong id="detail-value"></strong><span id="detail-unit"></span></div></div>
+        <p id="detail-relative" class="relative-note"></p>
+        <p class="stat-scope">전체 도로연장 기준 · 미개통·미개설 포함</p>
+        <div class="interpretation-note"><strong>수치는 이렇게 읽어 주세요</strong><p>지역 면적과 인구, 자동차 수에 따라 순위가 달라집니다. 세 가지 기준을 함께 확인해 주세요. 순위가 낮다고 실제 이동이 더 불편하다는 뜻은 아닙니다.</p></div>
+        <button type="button" id="compare-selected" class="primary-button" aria-controls="compare-a compare-b">이 지역 비교하기</button>
+        <dl id="basic-stats" class="basic-stats"></dl>
+        <div class="quality"><h3>도로의 질도 함께 살펴보기</h3><div class="quality-label"><span>포장률 · 개통 도로 기준</span><strong id="paved-rate"></strong></div><div class="quality-track"><div id="paved-bar"></div></div><p id="quality-description"></p><p id="unopened-description"></p><p>포장·미포장 비율은 개통 도로만을 기준으로 계산합니다.</p></div>
+        <a id="detail-source" class="source-link detail-source" href="#data-sources"></a>
+        <p class="detail-caution">보급 지표는 도로의 양을 나타냅니다. 실제 이동 시간이나 응급 접근성을 직접 판단하는 기준은 아닙니다.</p>
+      </section>
+    </section>
+
+    <section class="bottom-grid">
+      <section class="panel ranking-panel" aria-labelledby="ranking-title">
+        <div class="panel-heading"><div><p class="eyebrow">RANKING</p><h2 id="ranking-title">전국 시·도 순위</h2></div><button type="button" id="sort-button" class="text-button">낮은 순 보기</button></div>
+        <label class="search-label" for="region-search">지역 찾기</label><input type="search" id="region-search" placeholder="지역 이름 검색 · 예: 서울, 강원" autocomplete="off">
+        <div class="table-scroll"><table><caption class="sr-only">2025년 말 현재 지표에 따른 17개 시도 순위. 지역 이름을 누르면 상세 정보를 볼 수 있습니다.</caption><thead><tr><th scope="col">순위</th><th scope="col">지역</th><th scope="col" id="ranking-unit"></th></tr></thead><tbody id="ranking-body"></tbody></table></div>
+        <p id="search-empty" class="empty-state" hidden>검색 결과가 없어요. 서울, 강원, 제주 등 시·도 이름을 입력해 주세요.</p>
+      </section>
+
+      <section class="panel compare-panel" aria-labelledby="compare-title">
+        <div class="panel-heading"><div><p class="eyebrow">COMPARE</p><h2 id="compare-title" tabindex="-1">두 지역, 나란히 비교</h2></div></div>
+        <div class="compare-selects"><label>첫 번째 지역<select id="compare-a"></select></label><span aria-hidden="true">/</span><label>두 번째 지역<select id="compare-b"></select></label></div>
+        <p id="compare-metric" class="muted"></p><div id="compare-chart" class="compare-chart"></div><p id="compare-summary" class="compare-summary" aria-live="polite"></p>
+        <ul id="compare-insights" class="compare-insights" aria-label="세 가지 지표의 비교 요약"></ul>
+        <div class="compare-table-wrap"><table class="compare-table"><caption class="sr-only">두 지역의 지표 비교</caption><thead id="compare-table-head"></thead><tbody id="compare-table-body"></tbody></table></div>
+        <p class="compare-note">지표마다 해석이 달라요. 인구가 적으면 인구당 도로연장이 높아질 수 있으니 세 가지 기준을 함께 살펴보세요.</p>
+        <button type="button" id="save-comparison" class="secondary-button save-comparison">비교 결과 이미지 저장 (PNG)</button>
+        <p id="export-status" class="compare-note" role="status"></p>
+        <p id="state-note" class="compare-note">선택한 지역·지표·비교 대상은 같은 브라우저와 주소에서 다시 열면 복원됩니다.</p>
+      </section>
+    </section>
+
+    <aside class="data-notice" id="data-sources"><div class="notice-icon" aria-hidden="true">i</div><div><h2>공공데이터 출처 · 2025년 12월 31일 기준</h2><p>국토교통부 「도로현황조서」의 ‘시·도별 도로현황’과 ‘시·도별 도로보급률’을 바탕으로 저장된 데이터를 표시합니다. 데이터에 기록된 수집일: 2026년 11월 24일. 이 배포본에는 원본 엑셀이 포함되어 있지 않습니다. 원본 자료는 아래 공식 사이트에서 확인해 주세요. 지도와 통계 확인에는 인터넷 연결이 필요 없으며, 출처 사이트 방문에는 인터넷 연결이 필요합니다. 실시간 조회·자동 갱신은 제공하지 않습니다.</p><div class="source-links"><a href="https://stat.molit.go.kr/portal/cate/statMetaView.do?hRsId=59" target="_blank" rel="noopener noreferrer">국토교통부 도로현황</a><a href="https://www.index.go.kr/unity/potal/main/EachDtlPageDetail.do?idx_cd=1207" target="_blank" rel="noopener noreferrer">e-나라지표 도로보급률</a></div><p>전체 도로연장은 미개통·미개설을 포함하고 농어촌도로는 별도입니다. 포장률은 포장 연장 ÷ 개통 연장 × 100으로 계산합니다. 미포장과 미개통·미개설을 구분해 표시합니다.</p><p>면적은 km² 정수, 인구·자동차 수는 천 단위로 공표된 값을 사용해 지표를 다시 계산합니다. 원본의 반올림으로 공표 지표와 끝자리가 다를 수 있습니다. 평균은 17개 시·도 지표의 단순 평균입니다.</p><p>지도는 통계청 SGIS 행정동 경계를 가공한 vuski/admdongkor의 2025년 말 시·도 경계(light)를 사용합니다. 본 데이터는 통계청 통계지리정보서비스(SGIS, <a href="https://sgis.kostat.go.kr" target="_blank" rel="noopener noreferrer">https://sgis.kostat.go.kr</a>)에서 공공누리 제1유형으로 개방한 행정동 경계를 가공한 것이며(가공: <a href="https://github.com/vuski/admdongkor" target="_blank" rel="noopener noreferrer">vuski/admdongkor</a>), CC BY 4.0으로 배포됩니다. 표시용으로 투영·좌표 반올림했으며 섬의 위치는 옮기지 않았습니다. 측량용 지도는 아닙니다.</p></div></aside>
+  </main>
+  <footer><span class="footer-brand">도로 한눈에</span><span>지역의 차이를 이해하는 작은 시작 · 최현유 기획</span></footer>
+</body>
+</html>

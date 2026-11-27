@@ -1,0 +1,18 @@
+지도 경계 데이터 출처 및 가공 안내
+
+원자료: 통계청 통계지리정보서비스(SGIS)
+https://sgis.kostat.go.kr
+가공 및 배포: vuski/admdongkor
+https://github.com/vuski/admdongkor
+
+기존 map-data.js 메타데이터에 기록된 이용 조건:
+CC BY 4.0; SGIS 원자료 공공누리 제1유형 출처표시 유지
+CC BY 4.0 안내: https://creativecommons.org/licenses/by/4.0/deed.ko
+
+기준일: 2025-12-31
+원본 경계: parquet/simplified/sido_20251231_light.parquet
+표시용 가공: EPSG:4326 경계를 Mercator로 투영하고 SVG 좌표를 소수 둘째 자리로 반올림.
+원본의 섬과 내부 경계를 유지하며 섬 위치를 이동하지 않음.
+이번 1차 개선에서는 경계 좌표를 변경하지 않음.
+
+이 파일은 기존 메타데이터에 근거한 출처·가공 안내이며 라이선스 전문이 아닙니다.
